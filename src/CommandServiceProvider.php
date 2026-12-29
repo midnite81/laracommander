@@ -2,7 +2,6 @@
 
 namespace Midnite81\LaraCommander;
 
-use Collective\Html\HtmlServiceProvider;
 use Illuminate\Support\ServiceProvider;
 
 class CommandServiceProvider extends ServiceProvider
@@ -13,27 +12,30 @@ class CommandServiceProvider extends ServiceProvider
      * @var bool
      */
     protected $defer = false;
+
     /**
      * Bootstrap the application events.
      *
      * @return void
+     *
      * @codeCoverageIgnore
      */
     public function boot()
     {
         $this->publishes([
-            __DIR__ . '/../config/laracommander.php' => config_path('laracommander.php')
+            __DIR__.'/../config/laracommander.php' => config_path('laracommander.php'),
         ]);
 
         if (method_exists($this, 'loadRoutesFrom')) {
-            $this->loadRoutesFrom(__DIR__ . '/Routes/artisan.php');
+            $this->loadRoutesFrom(__DIR__.'/Routes/artisan.php');
         } else {
             if (! $this->app->routesAreCached()) {
-                require __DIR__ . '/Routes/artisan.php';
+                require __DIR__.'/Routes/artisan.php';
             }
         }
-        $this->loadViewsFrom(__DIR__ . '/Views', 'laracommander');
+        $this->loadViewsFrom(__DIR__.'/Views', 'laracommander');
     }
+
     /**
      * Register the service provider.
      *
@@ -41,8 +43,9 @@ class CommandServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/laracommander.php', 'laracommander');
+        $this->mergeConfigFrom(__DIR__.'/../config/laracommander.php', 'laracommander');
     }
+
     /**
      * Get the services provided by the provider.
      *

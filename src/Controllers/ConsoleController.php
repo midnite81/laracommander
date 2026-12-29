@@ -4,6 +4,7 @@ namespace Midnite81\LaraCommander\Controllers;
 
 use Illuminate\Routing\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Factory;
 
 class ConsoleController extends Controller
@@ -117,7 +118,7 @@ class ConsoleController extends Controller
         if ($data->has('arguments')) {
             foreach ($data->get('arguments') as $key => $arg) {
                 $field = str_replace('_null', '', $key);
-                $output[$field] = str_contains($key, '_null') ? null : $arg;
+                $output[$field] = Str::contains($key, '_null') ? null : $arg;
             }
         }
         if ($data->has('options')) {
@@ -196,7 +197,7 @@ class ConsoleController extends Controller
      */
     protected function inAcceptedNamespace($class)
     {
-        return str_contains(get_class($class), config('laracommander.accepted-namespaces'));
+        return Str::contains(get_class($class), config('laracommander.accepted-namespaces'));
     }
 
     /**
