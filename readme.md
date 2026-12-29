@@ -1,70 +1,44 @@
-# LaraCommander - Artisan Web Dashboard
-[![Latest Stable Version](https://poser.pugx.org/midnite81/laracommander/version)](https://packagist.org/packages/midnite81/laracommander) [![Total Downloads](https://poser.pugx.org/midnite81/laracommander/downloads)](https://packagist.org/packages/midnite81/laracommander) [![Latest Unstable Version](https://poser.pugx.org/midnite81/laracommander/v/unstable)](https://packagist.org/packages/midnite81/laracommander) [![License](https://poser.pugx.org/midnite81/laracommander/license.svg)](https://packagist.org/packages/midnite81/laracommander)
+# LaraCommander
 
-_A web dashboard for Artisan Commands_
+[![Latest Stable Version](https://poser.pugx.org/midnite81/laracommander/version)](https://packagist.org/packages/midnite81/laracommander) [![Total Downloads](https://poser.pugx.org/midnite81/laracommander/downloads)](https://packagist.org/packages/midnite81/laracommander) [![Licence](https://poser.pugx.org/midnite81/laracommander/license.svg)](https://packagist.org/packages/midnite81/laracommander)
 
-Once you've installed LaraCommander, you may wish to view the guide to [How the Dashboard works](dashboard.md)
+Run Laravel Artisan commands from a web dashboard, supply arguments and options, and read command output in the browser.
 
-# Installation
+## Before you install
 
-This package requires PHP 5.6+, and includes a Laravel 5 Service Provider.
+**Keep the dashboard private.** The default `/console` routes use only the `web` middleware. Anyone with access to the dashboard can potentially run Artisan commands. Configure authentication and administrator authorisation before making the routes reachable.
 
-To install through composer include the package in your `composer.json`.
+## Installation
 
-```json
-{
-    "require": {
-        "midnite81/laracommander": "1.*"
-    }
-}
+Install the package in a Laravel application with an Artisan console kernel.
+
+```bash
+composer require "midnite81/laracommander:^2.0"
 ```
 
+Laravel package discovery registers `Midnite81\LaraCommander\CommandServiceProvider`. If discovery is disabled, register this provider manually. Publish the [configuration](config/laracommander.php) with the following command.
 
-Run `composer install` or `composer update` to download the dependencies or you can run `composer require midnite81/laracommander`.
+```bash
+php artisan vendor:publish --provider="Midnite81\LaraCommander\CommandServiceProvider"
+```
 
-## Laravel 5 Integration
+## Configure access
 
-If you're using Laravel 5.5, you can ignore the first part of this as Laravel will auto discover this package, but you 
-will need to publish the config file.
-
-To use the package with Laravel 5 firstly add the LaraCommander service provider to the list of service providers 
-in `app/config/app.php`.
+In `config/laracommander.php`, update the existing entries. The example assumes your application defines a `run-artisan` ability for trusted administrators.
 
 ```php
-'providers' => [
-    ...
-    Midnite81\LaraCommander\CommandServiceProvider::class,
-    Collective\Html\HtmlServiceProvider::class,
-    ...       
-];
+'prefix' => 'admin/console',
+'middleware' => ['web', 'auth', 'can:run-artisan'],
 ```
 
-Add in the facades to the aliases section of `app/config/app.php`.
+- Set `class` to the console kernel your application resolves. The default is `App\Console\Kernel::class`. If your application has no such class, use `Illuminate\Contracts\Console\Kernel::class` with Laravel's kernel binding.
+- Review `accepted-namespaces`, `showable` and `hidden` to choose which commands appear. These settings filter the listing. Enforce access through route middleware.
+- Check the dashboard, command details and execution routes with `php artisan route:list --path=admin/console -v`. Verify that guests and non-administrators cannot access them.
 
-```php
-'aliases' => [
-    ...
-    'Form' => Collective\Html\FormFacade::class,
-    'Html' => Collective\Html\HtmlFacade::class,
-    ...       
-];
-```
-    
- ### Publish the config       
-    
-Publish the config files using 
-`php artisan vendor:publish --provider="Midnite81\LaraCommander\CommandServiceProvider"`
+Once access is restricted, open `/admin/console` and follow the [dashboard guide](dashboard.md). Commands without arguments or options can run as soon as their command page is requested.
 
-If you're using Laravel 5.5 or above you can simply type `php artisan vendor:publish` and select 
-`Provider: Midnite81\LaraCommander\CommandServiceProvider`
-    
-# Configuration File
+## Upgrading from 1.x
 
-Once you have published the config files, you will find a `laracommander.php` file in the `config` folder. It is 
-important that you look through these settings and update these where necessary. By default LaraCommander isn't 
-set to use any auth middleware, which can be set in the config depending on your needs. 
+Version 2 uses a native POST form with Laravel's CSRF field. It no longer installs LaravelCollective HTML or registers the `Form` alias. Check custom views and other application code for dependencies on those helpers before upgrading. Keep any configuration you have already published.
 
-# Setup complete
-
-If you've followed the steps above you should now be able to load the LaraCommander Dashboard by going to 
-http://example.com/console (or whatever url you're specified in the config).
+Contributors running the development tools need PHP 8.3 or later for PHPUnit 12.
