@@ -3,7 +3,7 @@
         <div class="col-xs-12">
             @if ($errors->all())
                 <div class="alert alert-danger">
-                    <p>The following {{ str_plural('error', $errors->count()) }} occurred: </p>
+                    <p>The following {{ \Illuminate\Support\Str::plural('error', $errors->count()) }} occurred: </p>
 
                     <ul>
                         @foreach($errors->all() as $error)
@@ -18,7 +18,8 @@
                     <h3 class="panel-title">Prepare to run {{ $command }}</h3>
                 </div>
                 <div class="panel-body">
-                    {!! Form::open(array('route' => ['midnite81.artisan.execute', $command], 'class' => 'form form-inline')) !!}
+                    <form method="POST" action="{{ route('midnite81.artisan.execute', $command) }}" class="form form-inline">
+                        {{ csrf_field() }}
 
                     <table class="table table-striped" style="margin-bottom: 0;">
                         <thead>
@@ -65,7 +66,7 @@
                         </tr>
                         </tfoot>
                     </table>
-                    {!! Form::close() !!}
+                    </form>
                 </div>
             </div>
         </div>
